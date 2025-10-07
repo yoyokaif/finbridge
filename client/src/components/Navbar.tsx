@@ -50,9 +50,7 @@ export default function Navbar() {
             </Link>
           </div>
 
-          <div style={{ backgroundImage: 'linear-gradient(135deg, rgb(54, 143, 231) 0%, rgb(25, 117, 210) 100%)', borderRadius: '12px', color: 'rgb(255, 255, 255)', display: 'block', fontSize: '14px', fontWeight: 500, lineHeight: '20px', textDecoration: 'rgb(255, 255, 255)', transitionDuration: '0.15s', transitionProperty: 'opacity', transitionTimingFunction: 'cubic-bezier(0.4, 0, 0.2, 1)', backgroundColor: 'rgba(0, 0, 0, 0)', borderColor: 'rgba(0, 0, 0, 0)', padding: '8px 16px' }}>
-            Get Started
-          </div>
+          <div />
         </div>
       </nav>
     </header>
