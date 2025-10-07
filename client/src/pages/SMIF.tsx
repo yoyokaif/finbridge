@@ -37,9 +37,18 @@ const performanceData = [
 ];
 
 const holdings = [
-  { symbol: 'OGDC', name: 'Oil & Gas Development', shares: 5000, price: 268.52, value: 1342600, weight: 18.5, return: 32.4 },
-  { symbol: 'UBL', name: 'United Bank Limited', shares: 3200, price: 366.20, value: 1171840, weight: 16.2, return: 28.1 },
-  { symbol: 'MARI', name: 'Mari Energies Limited', shares: 1800, price: 677.39, value: 1219302, weight: 16.8, return: 19.7 },
+  { name: 'Oil and Gas Development Company Limited', weight: 10, shares: 480, return: 35.2 },
+  { name: 'United Bank Limited', weight: 9, shares: 350, return: 84.5 },
+  { name: 'Mari Energies', weight: 8, shares: 130, return: 18.5 },
+  { name: 'National Bank of Pakistan', weight: 15, shares: 1550, return: 100.0 },
+  { name: 'Lucky Cement', weight: 8, shares: 240, return: 41.9 },
+  { name: 'Fauji Fertilizer Company', weight: 6, shares: 165, return: 24.1 },
+  { name: 'Systems Limited', weight: 8, shares: 775, return: 41.7 },
+  { name: 'NESTLE', weight: 5, shares: 6, return: -0.1 },
+  { name: 'Ghandhara Automobiles Limited', weight: 9, shares: 215, return: 41.7 },
+  { name: 'Bestway Cement Limited', weight: 5, shares: 125, return: 67.0 },
+  { name: 'Engro Fertilizers', weight: 4, shares: 220, return: 20.9 },
+  { name: 'Pakistan Tobacco Company Limited', weight: 3, shares: 25, return: 39.5 },
 ];
 
 export default function SMIF() {
@@ -53,7 +62,19 @@ export default function SMIF() {
   const outperformance = smifReturn - kseReturn;
   const pct = (n: number) => `${n >= 0 ? "+" : ""}${n.toFixed(1)}%`;
 
-  const weeklyStart = new Date(2025, 5, 2);
+  const weeklyStart = new Date(2024, 5, 2);
+  const weeklyEnd = new Date(2024, 8, 26);
+  const weeklyTicks = (() => {
+    const ticks: string[] = [];
+    const d = new Date(weeklyStart);
+    let i = 0;
+    while (d <= weeklyEnd && i < performanceData.length) {
+      ticks.push(performanceData[i].month);
+      d.setDate(d.getDate() + 7);
+      i++;
+    }
+    return ticks;
+  })();
   const monthIndexMap = useMemo(() => {
     const map: Record<string, number> = {};
     for (let i = 0; i < performanceData.length; i++) {
@@ -66,7 +87,34 @@ export default function SMIF() {
     if (i == null) return String(value);
     const d = new Date(weeklyStart);
     d.setDate(d.getDate() + i * 7);
-    return d.toLocaleString("en-US", { month: "short", day: "numeric" });
+    return d.toLocaleString("en-GB", { month: "short", day: "numeric" });
+  };
+
+  const labelFromValue = (value: any) => {
+    const i = monthIndexMap[String(value)];
+    if (i == null) return String(value);
+    const d = new Date(weeklyStart);
+    d.setDate(d.getDate() + i * 7);
+    return d.toLocaleString("en-GB", { month: "long", day: "numeric" });
+  };
+
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      const title = labelFromValue(label);
+      const bg = getComputedStyle(document.documentElement).getPropertyValue('--card') || '#ffffff';
+      const border = getComputedStyle(document.documentElement).getPropertyValue('--border') || '#e5e7eb';
+      return (
+        <div style={{ backgroundColor: bg, border: `1px solid ${border}`, borderRadius: 8, padding: 8 }}>
+          <div style={{ fontWeight: 600, marginBottom: 4 }}>{title}</div>
+          {payload.map((p: any) => (
+            <div key={p.dataKey} style={{ color: p.color, fontSize: 12 }}>
+              {p.name}: {p.value}
+            </div>
+          ))}
+        </div>
+      );
+    }
+    return null;
   };
   const governance = [
     {
@@ -137,15 +185,14 @@ export default function SMIF() {
 
             <ResponsiveContainer width="100%" height={320}>
               <LineChart data={performanceData}>
-                <XAxis dataKey="month" tickFormatter={formatWeeklyTick} stroke={getComputedStyle(document.documentElement).getPropertyValue('--muted-foreground') || '#64748b'} />
-                <YAxis domain={[100, 'dataMax']} stroke={getComputedStyle(document.documentElement).getPropertyValue('--muted-foreground') || '#64748b'} />
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--card') || '#ffffff',
-                    border: `1px solid ${getComputedStyle(document.documentElement).getPropertyValue('--border') || '#e5e7eb'}`,
-                    borderRadius: '8px',
-                  }}
+                <XAxis
+                  dataKey="month"
+                  tickFormatter={formatWeeklyTick}
+                  ticks={weeklyTicks}
+                  stroke={getComputedStyle(document.documentElement).getPropertyValue('--muted-foreground') || '#64748b'}
                 />
+                <YAxis domain={[100, 'dataMax']} stroke={getComputedStyle(document.documentElement).getPropertyValue('--muted-foreground') || '#64748b'} />
+                <Tooltip content={<CustomTooltip />} />
                 <Legend />
                 <Line
                   type="monotone"
@@ -173,38 +220,26 @@ export default function SMIF() {
               <table className="w-full">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="text-left py-3 px-4 text-sm font-semibold text-muted-foreground">Symbol</th>
                     <th className="text-left py-3 px-4 text-sm font-semibold text-muted-foreground">Company</th>
-                    <th className="text-right py-3 px-4 text-sm font-semibold text-muted-foreground">Shares</th>
-                    <th className="text-right py-3 px-4 text-sm font-semibold text-muted-foreground">Price</th>
-                    <th className="text-right py-3 px-4 text-sm font-semibold text-muted-foreground">Value</th>
                     <th className="text-right py-3 px-4 text-sm font-semibold text-muted-foreground">Weight</th>
+                    <th className="text-right py-3 px-4 text-sm font-semibold text-muted-foreground">Shares</th>
                     <th className="text-right py-3 px-4 text-sm font-semibold text-muted-foreground">Return</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {holdings.map((holding) => (
-                    <tr key={holding.symbol} className="border-b border-border hover:bg-muted transition-colors" data-testid={`row-holding-${holding.symbol}`}>
-                      <td className="py-3 px-4">
-                        <div className="text-sm font-semibold text-foreground">{holding.symbol}</div>
-                      </td>
+                  {holdings.map((holding, idx) => (
+                    <tr key={idx} className="border-b border-border hover:bg-muted transition-colors" data-testid={`row-holding-${idx}`}>
                       <td className="py-3 px-4">
                         <div className="text-sm text-foreground">{holding.name}</div>
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <div className="text-sm text-foreground">{holding.shares.toLocaleString()}</div>
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <div className="text-sm text-foreground">{formatCurrency(holding.price)}</div>
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <div className="text-sm font-semibold text-foreground">{formatCurrency(holding.value)}</div>
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="text-sm text-foreground">{holding.weight}%</div>
                       </td>
                       <td className="py-3 px-4 text-right">
-                        <div className="text-sm font-semibold text-success">+{holding.return}%</div>
+                        <div className="text-sm text-foreground">{holding.shares.toLocaleString()}</div>
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <div className={`text-sm font-semibold ${holding.return >= 0 ? 'text-success' : 'text-destructive'}`}>{holding.return}%</div>
                       </td>
                     </tr>
                   ))}
